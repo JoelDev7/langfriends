@@ -9,8 +9,8 @@ export const profileDataSchema = z.object({
   email:z.email().optional()
     , practice_schedule:z.string().nullable().or(z.literal(""))
     , full_name:z.string().nullable().or(z.literal(""))
-    , biography:z.string().trim(),
-    avatar_url:z.string()
+    , biography:z.string().trim().or(z.null()),
+    avatar_url:z.string().or(z.null())
 }) 
 
 export type ProfileData = z.infer<typeof profileDataSchema>
