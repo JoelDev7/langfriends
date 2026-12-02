@@ -11,7 +11,7 @@ type Props = {
 };
 
 export default function FileUpload({ avatarImg, full_name }: Props) {
-  const [imgUrl, setImgUrl] = useState(avatarImg);
+  const [imgUrl, setImgUrl] = useState(avatarImg ?? "/profile-icon.jpg");
   const { setProfile } = useProfile();
   async function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
     if (e.target.files) {

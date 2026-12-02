@@ -43,14 +43,14 @@ export default function Header({ profileProp }: Props) {
               <Image
                 src={
                   profile?.avatar_url
-                    ? profile.avatar_url
-                    : profileProp.avatar_url
+                    ? profile?.avatar_url
+                    : "/profile-icon.jpg"
                 }
                 fill
                 alt={
                   profile?.full_name
-                    ? profile.full_name
-                    : profileProp.full_name + "'s profile picture"
+                    ? profile?.full_name
+                    : profileProp?.full_name + "'s profile picture"
                 }
               />
             </div>
