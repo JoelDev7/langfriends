@@ -1,3 +1,4 @@
+"use client";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { InputField } from "../_common/InputField";
 import FieldError from "../_common/FieldError";
@@ -10,13 +11,13 @@ import {
   ProfileInfo,
   profileInfoSchema,
   SignUpData,
-  signUpSchema,
 } from "@/lib/validation/signup";
 import { zodResolver } from "@hookform/resolvers/zod";
 import FormButton from "../_common/FormButton";
 import InputWSuggestions from "../_common/InputWSuggestions";
 import { Country, Language } from "@/types";
 import { getCountryCode, getLanguageCode } from "@/utils/countriesAndLanguages";
+import { usePopover } from "@/hooks/usePopover";
 
 type Props = {
   setStep: Dispatch<SetStateAction<number>>;
@@ -37,8 +38,6 @@ export default function ProfileInfoForm({
   const {
     register,
     handleSubmit,
-    setValue,
-    watch,
     formState: { errors },
   } = useForm<ProfileInfo>({
     mode: "onTouched",
@@ -65,50 +64,43 @@ export default function ProfileInfoForm({
     learning_language,
     date_of_birth,
   }: SignUpData) {
-    const result = signUpSchema.safeParse({
-      email,
-      password,
-      username,
-      country,
-      native_language,
-      learning_language,
-      date_of_birth,
-    });
-    if (!result.success) {
-      console.log(result.error);
-
-      return {
-        error: result.error,
-      };
-    }
-
     const { data, error } = await supabase.auth.signUp({
-      email: result.data.email,
-      password: result.data.password,
+      email: email,
+      password: password,
       options: {
         data: {
-          username: result.data.username,
-          country: getCountryCode(countriesWithCode, result.data.country),
-          native_language: getLanguageCode(
-            languagesWithCode,
-            result.data.native_language,
-          ),
+          username: username,
+          country: getCountryCode(countriesWithCode, country),
+          native_language: getLanguageCode(languagesWithCode, native_language),
           learning_language: getLanguageCode(
             languagesWithCode,
-            result.data.learning_language,
+            learning_language,
           ),
-          date_of_birth: result.data.date_of_birth,
+          date_of_birth: date_of_birth,
         },
       },
     });
     if (error) {
       console.error(error);
-      setStatus("error");
-      return;
+      triggerPopover(
+        "Couldn't complete profile creation, please try again",
+        "error",
+        4000,
+      );
+      return error;
     }
     setStatus("success");
+    triggerPopover(
+      "Profile created successfully, Redirecting to homepage",
+      "success",
+      3500,
+    );
+    setTimeout(() => {
+      window.location.href = "/";
+    }, 3510);
+    return data;
   }
-
+  const { triggerPopover } = usePopover();
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
@@ -161,18 +153,6 @@ export default function ProfileInfoForm({
       {errors.date_of_birth && (
         <FieldError message={errors.date_of_birth.message} />
       )}
-      <div className=" mt-4">
-        {status === "error" ? (
-          <FormError message="There was a problem, please try again later." />
-        ) : null}
-        {status === "success" ? (
-          <FormSuccess message="">
-            <Link className="text-center font-semibold" href={"/signin"}>
-              Go to sign in
-            </Link>
-          </FormSuccess>
-        ) : null}
-      </div>
       <FormButton text="Sign up" styles="mt-4" />
     </form>
   );

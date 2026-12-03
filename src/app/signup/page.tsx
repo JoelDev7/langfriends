@@ -19,7 +19,6 @@ export default async function Page() {
   }
   return (
     <div className="flex h-screen justify-center items-center">
-      <div className="flex flex-col border border-primary-light   py-5 px-9 rounded-xl"></div>
       <Signup
         countriesWithCode={countriesWithCode}
         languagesWithCode={languagesWithCode}

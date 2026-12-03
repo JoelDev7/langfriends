@@ -1,4 +1,5 @@
-import React, { useRef, useState } from "react";
+"use client";
+import { useRef, useState } from "react";
 import Progress from "./Progress";
 import EmailPasswordForm from "./EmailPasswordForm";
 import ProfileInfoForm from "./ProfileInfoForm";
@@ -20,7 +21,7 @@ export default function Signup({
     password: "",
   });
   return (
-    <>
+    <div className="flex flex-col border border-primary-light   py-5 px-9 rounded-xl">
       <h1 className="text-center text-lg font-bold mt-4">Sign Up</h1>
       <Progress step={step} setStep={setStep} />
       <form className="">
@@ -38,6 +39,6 @@ export default function Signup({
         step={step}
         setStep={setStep}
       />
-    </>
+    </div>
   );
 }

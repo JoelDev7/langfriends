@@ -6,7 +6,10 @@ type Props = {
 };
 export default function FormSuccess({ children, message }: Props) {
   return (
-    <p className="text-center bg-emerald-200 rounded p-2" role="alert">
+    <p
+      className="text-center flex justify-center items-center bg-emerald-200 rounded p-2"
+      role="alert"
+    >
       {message}
       <br />
       {children}

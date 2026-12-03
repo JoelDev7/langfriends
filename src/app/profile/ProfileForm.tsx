@@ -58,7 +58,7 @@ export default function ProfileForm({
       learning_language,
       email,
     });
-  }, [profile, countries]);
+  }, [profile?.country, profile?.native_language, profile?.learning_language]);
   async function updateProfile(data: ProfileData) {
     const { email, ...profileWithoutEmail } = data;
     const profileUpdates = {
@@ -84,18 +84,19 @@ export default function ProfileForm({
       const { data: updatedProfile, error } = await supabase
         .from("profiles")
         .update(profileUpdates)
-        .eq("id", currentUser?.id)
+        .eq("id", currentUser.id)
         .select()
         .single();
       if (error) {
         triggerPopover("There was a problem saving changes", "error", 3500);
         return { data: null, error };
-      } else {
-        triggerPopover("Profile updated successfully", "success", 3500);
-        return { data: updatedProfile, error: null };
       }
+      triggerPopover("Profile updated successfully", "success", 3500);
+      return { data: updatedProfile, error: null };
     } catch (error) {
       console.log("Unexpected profile update error:", error);
+      triggerPopover("There was an unexpected error", "error", 3500);
+      return { data: null, error };
     }
   }
   const { triggerPopover } = usePopover();

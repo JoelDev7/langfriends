@@ -5,6 +5,7 @@ import { SubmitHandler, useForm } from "react-hook-form";
 import { createClient } from "@/lib/supabase/client";
 import FieldError from "../_common/FieldError";
 import FormButton from "../_common/FormButton";
+import { usePopover } from "@/hooks/usePopover";
 type Inputs = {
   email: string;
   password: string;
@@ -26,11 +27,13 @@ export default function SignIn() {
     });
     if (error) {
       console.error("There was sign in error", error);
-      return;
+      triggerPopover("Invalid signup credentials", "error", 3500);
+      return error;
     }
     window.location.href = "/profile";
     console.log("Signed in as:", data.user.email);
   }
+  const { triggerPopover } = usePopover();
   return (
     <div className="flex h-screen justify-center items-center">
       <div className="flex flex-col border border-primary-light py-5 px-9 rounded-xl">
