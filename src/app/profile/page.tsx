@@ -8,10 +8,12 @@ export default async function Profile() {
     data: { user },
   } = await supabase.auth.getUser();
 
+  if (!user) return;
+
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
     .select("*")
-    .eq("id", user?.id)
+    .eq("id", user.id)
     .maybeSingle();
 
   if (profileError) {
@@ -19,14 +21,14 @@ export default async function Profile() {
   }
   const { data: countries, error: countriesError } = await supabase
     .from("countries")
-    .select("country");
+    .select("*");
 
   if (countriesError) {
     console.error(countriesError);
   }
   const { data: languages, error: languagesError } = await supabase
     .from("languages")
-    .select("language");
+    .select("*");
 
   if (languagesError) {
     console.error(languagesError);
@@ -37,7 +39,7 @@ export default async function Profile() {
       <div className="md:w-1/2 w-11/12 xl:w-1/3 border border-primary-light rounded-lg p-9 m-9">
         <ProfileForm
           profile={profile}
-          email={user?.email}
+          email={user.email}
           countries={countries}
           languages={languages}
         />
