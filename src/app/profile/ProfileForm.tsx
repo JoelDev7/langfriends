@@ -2,22 +2,28 @@
 import { SubmitHandler, useForm } from "react-hook-form";
 import { InputField } from "../_common/InputField";
 import FieldError from "../_common/FieldError";
-import { useEffect, useRef, useState } from "react";
 import { ProfileData, profileDataSchema } from "@/lib/validation/profile";
 import { createClient } from "@/lib/supabase/client";
 import FormButton from "../_common/FormButton";
 import { zodResolver } from "@hookform/resolvers/zod";
 import TextField from "../_common/TextField";
-import Popover from "../_common/Popover";
 import FileUpload from "../_common/FileUpload";
 import InputWSuggestions from "../_common/InputWSuggestions";
 import { usePopover } from "@/hooks/usePopover";
+import { Country, Language } from "@/types";
+import { useEffect } from "react";
+import {
+  getCountryCode,
+  getCountryFromCode,
+  getLanguageCode,
+  getLanguageFromCode,
+} from "@/utils/countriesAndLanguages";
 
 type Props = {
-  profile: ProfileData;
+  profile: ProfileData | null;
   email: string | undefined;
-  countries: { country: any }[] | null;
-  languages: { language: any }[] | null;
+  countries: Country[] | null;
+  languages: Language[] | null;
 };
 
 export default function ProfileForm({
@@ -26,32 +32,43 @@ export default function ProfileForm({
   countries,
   languages,
 }: Props) {
-  const countriesArray = useRef<string[]>([]);
-  const languagesArray = useRef<string[]>([]);
-  useEffect(() => {
-    if (countries) {
-      countriesArray.current = countries.map((country) => country.country);
-    }
-    if (languages) {
-      languagesArray.current = languages.map((language) => language.language);
-    }
-  }, []);
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors },
   } = useForm<ProfileData>({
     mode: "onTouched",
     resolver: zodResolver(profileDataSchema),
-    defaultValues: { ...profile, email },
   });
   const onSubmit: SubmitHandler<ProfileData> = async (data) => {
     await updateProfile(data);
   };
+  useEffect(() => {
+    const country =
+      getCountryFromCode(countries, profile?.country) ?? undefined;
+    const native_language =
+      getLanguageFromCode(languages, profile?.native_language) ?? undefined;
+    const learning_language =
+      getLanguageFromCode(languages, profile?.learning_language) ?? undefined;
+    reset({
+      ...profile,
+      country,
+      native_language,
+      learning_language,
+      email,
+    });
+  }, [profile, countries]);
   async function updateProfile(data: ProfileData) {
-    const { email, ...profileUpdates } = data;
+    const { email, ...profileWithoutEmail } = data;
+    const profileUpdates = {
+      ...profileWithoutEmail,
+      country: getCountryCode(countries, data.country),
+      learning_language: getLanguageCode(languages, data.learning_language),
+      native_language: getLanguageCode(languages, data.native_language),
+    };
+    const supabase = createClient();
     try {
-      const supabase = createClient();
       const {
         data: { user: currentUser },
         error: authError,
@@ -90,7 +107,7 @@ export default function ProfileForm({
         </h1>
         <div className=" my-4">
           <FileUpload
-            avatarImg={profile?.avatar_url}
+            avatarImg={profile?.avatar_url ?? "/profile-icon.jpg"}
             full_name={profile?.full_name ?? ""}
           />
         </div>
@@ -134,7 +151,7 @@ export default function ProfileForm({
           id="country"
           rhf={register("country")}
           rhfErrors={errors}
-          data={countriesArray.current}
+          data={countries?.map((country) => country.country)}
         />
         {errors.country && <FieldError message={errors.country.message} />}
         <InputWSuggestions
@@ -142,7 +159,7 @@ export default function ProfileForm({
           id="native_language"
           rhf={register("native_language")}
           rhfErrors={errors}
-          data={countriesArray.current}
+          data={languages?.map((language) => language.language)}
         />
         {errors.native_language && (
           <FieldError message={errors.native_language.message} />
@@ -152,7 +169,7 @@ export default function ProfileForm({
           id="learning_language"
           rhf={register("learning_language")}
           rhfErrors={errors}
-          data={countriesArray.current}
+          data={languages?.map((language) => language.language)}
         />
         {errors.learning_language && (
           <FieldError message={errors.learning_language.message} />

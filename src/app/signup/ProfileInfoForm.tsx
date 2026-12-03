@@ -1,14 +1,7 @@
 import { SubmitHandler, useForm } from "react-hook-form";
 import { InputField } from "../_common/InputField";
 import FieldError from "../_common/FieldError";
-import {
-  Dispatch,
-  RefObject,
-  SetStateAction,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { Dispatch, RefObject, SetStateAction, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import FormSuccess from "../_common/FormSuccess";
 import FormError from "../_common/FormError";
@@ -20,32 +13,27 @@ import {
   signUpSchema,
 } from "@/lib/validation/signup";
 import { zodResolver } from "@hookform/resolvers/zod";
-import ShowSuggestions from "../_common/ShowSuggestions";
 import FormButton from "../_common/FormButton";
 import InputWSuggestions from "../_common/InputWSuggestions";
+import { Country, Language } from "@/types";
+import { getCountryCode, getLanguageCode } from "@/utils/countriesAndLanguages";
+
 type Props = {
   setStep: Dispatch<SetStateAction<number>>;
   step: number;
   formData: RefObject<{ email: string; password: string }>;
+  countriesWithCode: Country[] | null;
+  languagesWithCode: Language[] | null;
 };
-export default function ProfileInfoForm({ step, setStep, formData }: Props) {
+
+export default function ProfileInfoForm({
+  step,
+  setStep,
+  formData,
+  countriesWithCode,
+  languagesWithCode,
+}: Props) {
   const [status, setStatus] = useState("");
-  const countriesArray = useRef<string[]>([]);
-  const languagesArray = useRef<string[]>([]);
-  useEffect(() => {
-    getCountriesAndLanguages().then((response) => {
-      if (response.countries) {
-        countriesArray.current = response.countries.map(
-          (country) => country.country,
-        );
-      }
-      if (response.languages) {
-        languagesArray.current = response.languages.map(
-          (language) => language.language,
-        );
-      }
-    });
-  }, []);
   const {
     register,
     handleSubmit,
@@ -68,24 +56,6 @@ export default function ProfileInfoForm({ step, setStep, formData }: Props) {
     });
   };
   const supabase = createClient();
-  async function getCountriesAndLanguages() {
-    const { data: countries, error: countriesError } = await supabase
-      .from("countries")
-      .select("country");
-
-    if (countriesError) {
-      console.error(countriesError);
-    }
-
-    const { data: languages, error: languagesError } = await supabase
-      .from("languages")
-      .select("language");
-
-    if (languagesError) {
-      console.error(languagesError);
-    }
-    return { countries, languages };
-  }
   async function signUpNewUser({
     email,
     password,
@@ -111,15 +81,22 @@ export default function ProfileInfoForm({ step, setStep, formData }: Props) {
         error: result.error,
       };
     }
+
     const { data, error } = await supabase.auth.signUp({
       email: result.data.email,
       password: result.data.password,
       options: {
         data: {
           username: result.data.username,
-          country: result.data.country,
-          native_language: result.data.native_language,
-          learning_language: result.data.learning_language,
+          country: getCountryCode(countriesWithCode, result.data.country),
+          native_language: getLanguageCode(
+            languagesWithCode,
+            result.data.native_language,
+          ),
+          learning_language: getLanguageCode(
+            languagesWithCode,
+            result.data.learning_language,
+          ),
           date_of_birth: result.data.date_of_birth,
         },
       },
@@ -130,10 +107,8 @@ export default function ProfileInfoForm({ step, setStep, formData }: Props) {
       return;
     }
     setStatus("success");
-    console.log("User:", data.user);
-    console.log("Session", data.session);
-    console.log("Data:", data);
   }
+
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
@@ -148,7 +123,7 @@ export default function ProfileInfoForm({ step, setStep, formData }: Props) {
       />
       {errors.username && <FieldError message={errors.username.message} />}
       <InputWSuggestions
-        data={countriesArray.current}
+        data={countriesWithCode?.map((country) => country.country)}
         fieldName="Country"
         id="country"
         rhf={register("country")}
@@ -160,7 +135,7 @@ export default function ProfileInfoForm({ step, setStep, formData }: Props) {
         fieldName="Native language"
         id="native_language"
         rhfErrors={errors}
-        data={languagesArray.current}
+        data={languagesWithCode?.map((language) => language.language)}
       />
       {errors.native_language && (
         <FieldError message={errors.native_language.message} />
@@ -170,7 +145,7 @@ export default function ProfileInfoForm({ step, setStep, formData }: Props) {
         fieldName="Learning language"
         id="learning_language"
         rhfErrors={errors}
-        data={languagesArray.current}
+        data={languagesWithCode?.map((language) => language.language)}
       />
       {errors.learning_language && (
         <FieldError message={errors.learning_language.message} />
