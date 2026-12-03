@@ -1,6 +1,6 @@
 type Props = {
   id: string;
-  data: string[];
+  data: (string | null)[] | undefined;
   fieldName: string;
   rhf: any;
   rhfErrors: any;
@@ -24,11 +24,15 @@ export default function InputWSuggestions({
         aria-invalid={rhfErrors[id] ? "true" : "false"}
         list={id + "List"}
       />
-      <datalist id={id + "List"}>
-        {data.map((item) => {
-          return <option key={item} value={item} />;
-        })}
-      </datalist>
+      {data ? (
+        <datalist id={id + "List"}>
+          {data?.map((item) => {
+            return <option key={item} value={item + ""} />;
+          })}
+        </datalist>
+      ) : (
+        <p>No data available.</p>
+      )}
     </>
   );
 }
